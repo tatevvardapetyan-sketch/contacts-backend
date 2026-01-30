@@ -88,7 +88,37 @@ app.post("/api/auth/login", async (req, res) => {
   }
 });
 
+// ============== USERS ROUTES (Protected) ==============
+
+// Get all users (without password hashes)
+app.get("/api/users", authenticateToken, (req, res) => {
+  try {
+    const users = db.prepare(
+      "SELECT id, email, created_at FROM users ORDER BY created_at DESC"
+    ).all();
+
+    res.json(users);
+  } catch (error) {
+    console.error("Get users error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 // ============== CONTACTS ROUTES (Protected) ==============
+
+// Get all contacts (all users - for testing/admin)
+app.get("/api/contacts/all", authenticateToken, (req, res) => {
+  try {
+    const contacts = db.prepare(
+      "SELECT contacts.*, users.email as user_email FROM contacts JOIN users ON contacts.user_id = users.id ORDER BY contacts.created_at DESC"
+    ).all();
+
+    res.json(contacts);
+  } catch (error) {
+    console.error("Get all contacts error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
 
 // Get all contacts for logged-in user
 app.get("/api/contacts", authenticateToken, (req, res) => {
